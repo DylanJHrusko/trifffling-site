@@ -49,8 +49,8 @@
               <dd>Filler-word detection accuracy after I migrated FIQ AI&rsquo;s speech-to-text pipeline to AssemblyAI</dd>
             </div>
             <div>
-              <dt>2 live AI apps</dt>
-              <dd>A job-finder built with a teammate and my own RAG app, both running on a server I set up and secured</dd>
+              <dt>Cited, not guessed</dt>
+              <dd>Every match and skill gap in Coverage quotes the job posting it came from</dd>
             </div>
             <div>
               <dt>QA &rarr; Prod</dt>
@@ -93,25 +93,7 @@
             </p>
           </article>
 
-          <article class="card" aria-labelledby="p-rag">
-            <p class="kicker">Case study &middot; Individual project &middot; Live</p>
-            <h3 id="p-rag">RAG Glass Box</h3>
-            <p>My individual RAG app: answers questions about course material with citations you can check, compares four retrieval modes side by side, and says &ldquo;I don&rsquo;t know&rdquo; when the sources don&rsquo;t cover a question. Its retrieval engine became the foundation of Coverage.</p>
-            <ul>
-              <li>44 of 48 live evaluation checks passed across four retrieval modes</li>
-              <li>API key kept only on the server; never in the image, the code or any response</li>
-            </ul>
-            <ul class="tags" aria-label="Technologies">
-              <li>Python</li><li>Gemini API</li><li>SQLite</li><li>Knowledge graph</li>
-            </ul>
-            <p class="links">
-              <a href="/projects/rag-glass-box.html">Read the case study</a>
-              <a href="https://rag.trifffling.com">Live app</a>
-              <a href="https://github.com/DylanJHrusko/is373-individual-record/tree/main/rag-glass-box">Code</a>
-            </p>
-          </article>
-
-          <article class="card" aria-labelledby="p-baseline">
+          <article class="card wide" aria-labelledby="p-baseline">
             <p class="kicker">In progress &middot; Nov 2026&ndash;present</p>
             <h3 id="p-baseline">Baseline &mdash; AI network support over 5G</h3>
             <p>An AI support agent for the NJIT CyberNet Initiative&rsquo;s Verizon competition entry. It reaches a router or switch over its own 5G path, so it can troubleshoot even when the main connection is down.</p>
@@ -125,22 +107,6 @@
             </ul>
           </article>
 
-          <article class="card" aria-labelledby="p-ci">
-            <p class="kicker">Case study &middot; Oct 2026 &middot; Live</p>
-            <h3 id="p-ci">Self-hosted web server &amp; CI/CD pipeline</h3>
-            <p>The server and pipeline behind this site and my RAG app: a hardened DigitalOcean droplet behind Traefik with Let&rsquo;s Encrypt HTTPS, and a GitHub Actions pipeline that tests every Docker image before promoting it from QA to production.</p>
-            <ul>
-              <li>Firewall allows only SSH, HTTP and HTTPS; SSH is key-only, rate-limited and has no root login</li>
-              <li>A failed test blocks the deploy, and the pipeline waits until the live site reports the new commit</li>
-            </ul>
-            <ul class="tags" aria-label="Technologies">
-              <li>DigitalOcean</li><li>Docker</li><li>nginx</li><li>Traefik</li><li>GitHub Actions</li>
-            </ul>
-            <p class="links">
-              <a href="/projects/self-hosted-ci.html">Read the case study</a>
-              <a href="https://github.com/DylanJHrusko/trifffling-site">Code</a>
-            </p>
-          </article>
         </div>
       </div>
     </section>

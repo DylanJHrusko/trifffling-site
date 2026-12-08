@@ -254,6 +254,7 @@ section.block { padding: clamp(2.5rem, 6vw, 4.5rem) 0; border-top: 1px solid var
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
+.card.wide { grid-column: 1 / -1; }
 .card.featured { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .card .kicker { margin: 0; font: 600 0.75rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .card h3 { font-size: 1.35rem; font-weight: 700; }
