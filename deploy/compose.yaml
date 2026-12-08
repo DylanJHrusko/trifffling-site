@@ -1,5 +1,5 @@
 # Runs on the droplet beside the existing Traefik proxy (network hosting-web).
-# WUD polls Docker Hub every minute and recreates a container when its tag's
+# WUD checks GitHub's registry (ghcr.io) every 2 minutes and recreates a container when its tag's
 # digest changes: :qa -> QA, :prod -> production. GitHub never logs in to the server.
 name: trifffling-site
 
@@ -20,7 +20,7 @@ x-site: &site
 services:
   production:
     <<: *site
-    image: dylanhrusko/trifffling-site:prod
+    image: ghcr.io/dylanjhrusko/trifffling-site:prod
     labels:
       traefik.enable: "true"
       traefik.docker.network: hosting-web
@@ -35,7 +35,7 @@ services:
 
   qa:
     <<: *site
-    image: dylanhrusko/trifffling-site:qa
+    image: ghcr.io/dylanjhrusko/trifffling-site:qa
     labels:
       traefik.enable: "true"
       traefik.docker.network: hosting-web
@@ -56,7 +56,9 @@ services:
         required: false
     environment:
       WUD_WATCHER_LOCAL_WATCHBYDEFAULT: "false"
-      WUD_WATCHER_LOCAL_CRON: "* * * * *"
+      # Every 2 minutes. Public ghcr.io images need no login; one request at a time stays polite.
+      WUD_WATCHER_LOCAL_CRON: "*/2 * * * *"
+      WUD_REGISTRY_GHCR_PUBLIC_CONCURRENCY: "1"
       WUD_TRIGGER_DOCKER_AUTODEPLOY_AUTO: "true"
       WUD_TRIGGER_DOCKER_AUTODEPLOY_PRUNE: "true"
       WUD_TRIGGER_DOCKER_AUTODEPLOY_DRYRUN: "false"
