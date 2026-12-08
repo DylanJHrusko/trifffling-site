@@ -3,25 +3,228 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dylan's Site | trifffling.com</title>
+  <title>Dylan Hrusko — IT student building AI apps and the infrastructure behind them</title>
+  <meta name="description" content="Portfolio of Dylan Hrusko, Information Technology student at NJIT and web development intern at FIQ AI: AI-powered web apps, self-hosted infrastructure and CI/CD.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main>
-    <p class="eyebrow">IS 373 &middot; Self-hosted on DigitalOcean</p>
-    <h1>Welcome to Dylan&rsquo;s Site</h1>
-    <p id="env" class="badge">Environment: loading&hellip;</p>
-    <p id="release-note">Release note: promoted from QA to production through GitHub Actions.</p>
-    <section>
-      <h2>How this page gets here</h2>
-      <ol>
-        <li>A push to the <code>qa</code> branch runs GitHub Actions: validate the site, build a Docker image, and smoke-test it.</li>
-        <li>The tested image is pushed to Docker Hub as <code>:qa</code>, and the server deploys it to QA automatically.</li>
-        <li>Merging <code>qa</code> into <code>main</code> publishes <code>:prod</code>, and production updates the same way.</li>
-      </ol>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Dylan Hrusko, home"><span class="brand-mark" aria-hidden="true">DH</span>Dylan Hrusko</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Information Technology &middot; NJIT</p>
+          <h1 id="intro-title">Dylan Hrusko</h1>
+          <p class="lede">I build AI-powered web apps and the infrastructure that runs them, from the first commit to a tested, secured, live deployment.</p>
+          <p class="sub">B.S. in Information Technology at NJIT (expected December 2027) and web development intern at FIQ AI, where I work on real-time client/server features and speech-to-text.</p>
+          <p class="looking"><span class="dot" aria-hidden="true"></span><span><strong>Open to</strong> Summer 2027 software and application development internships</span></p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/projects/rag-glass-box.html">Read the RAG case study</a>
+            <a class="btn" href="https://rag.trifffling.com">Try the live app</a>
+            <a class="btn" href="https://github.com/DylanJHrusko">GitHub</a>
+          </div>
+        </div>
+
+        <aside class="glance" aria-label="At a glance">
+          <div class="glance-head"><span></span><span></span><span></span><b>at-a-glance</b></div>
+          <dl>
+            <div>
+              <dt>~20% &rarr; 95%</dt>
+              <dd>Filler-word detection accuracy after I migrated FIQ AI&rsquo;s speech-to-text pipeline to AssemblyAI</dd>
+            </div>
+            <div>
+              <dt>44 / 48</dt>
+              <dd>Live evaluation checks passed by my RAG app across four retrieval modes</dd>
+            </div>
+            <div>
+              <dt>QA &rarr; Prod</dt>
+              <dd>Every change to this site is tested, smoke-tested and promoted by my own CI/CD pipeline</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
     </section>
-    <footer>Running commit: <code id="commit">loading&hellip;</code></footer>
+
+    <section class="block" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="projects-title">Projects</h2>
+          <p>Each project links to working software and the evidence behind it.</p>
+        </div>
+
+        <div class="projects">
+          <article class="card featured" aria-labelledby="p-rag">
+            <div class="featured-grid">
+              <div>
+                <p class="kicker">Case study &middot; Individual project &middot; Live</p>
+                <h3 id="p-rag">RAG Glass Box</h3>
+                <p>A retrieval-augmented generation app that shows its work: it answers questions about course material with citations you can check, compares keyword, vector, hybrid and knowledge-graph retrieval side by side, and says &ldquo;I don&rsquo;t know&rdquo; when the sources don&rsquo;t cover a question.</p>
+                <ul class="tags" aria-label="Technologies">
+                  <li>Python</li><li>Gemini API</li><li>SQLite</li><li>Knowledge graph</li><li>Docker</li><li>GitHub Actions</li>
+                </ul>
+              </div>
+              <dl class="stats">
+                <div><dt>44/48</dt><dd>evaluation checks passed</dd></div>
+                <div><dt>4</dt><dd>retrieval modes compared</dd></div>
+                <div><dt>0</dt><dd>secrets in the image, repo or responses</dd></div>
+              </dl>
+            </div>
+            <p class="links">
+              <a href="/projects/rag-glass-box.html">Read the case study</a>
+              <a href="https://rag.trifffling.com">Open the live app</a>
+              <a href="https://github.com/DylanJHrusko/is373-individual-record/tree/main/rag-glass-box">Code</a>
+              <a href="https://github.com/DylanJHrusko/is373-individual-record/blob/main/docs/2-rag-technical.md">Research record</a>
+            </p>
+          </article>
+
+          <article class="card" aria-labelledby="p-baseline">
+            <p class="kicker">In progress &middot; Nov 2026&ndash;present</p>
+            <h3 id="p-baseline">Baseline &mdash; AI network support over 5G</h3>
+            <p>An AI support agent for the NJIT CyberNet Initiative&rsquo;s Verizon competition entry. It reaches a router or switch over its own 5G path, so it can troubleshoot even when the main connection is down.</p>
+            <ul>
+              <li>Compares live device configs to an approved baseline with pyATS and Ansible, and restores a device only after the user consents, with every action logged</li>
+              <li>Adapts its explanations to the user&rsquo;s skill level, with a hints-only mode for students</li>
+              <li>Piloting on a Cisco Catalyst 3850 rack in NJIT&rsquo;s networking lab, designed around NIST SP 800-53 (CM-2), FERPA and FCC CPNI rules</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              <li>Python</li><li>Ansible</li><li>pyATS</li><li>Claude API</li><li>Cisco IOS</li>
+            </ul>
+          </article>
+
+          <article class="card" aria-labelledby="p-ci">
+            <p class="kicker">Case study &middot; Oct 2026 &middot; Live</p>
+            <h3 id="p-ci">Self-hosted web server &amp; CI/CD pipeline</h3>
+            <p>The server and pipeline behind this site and my RAG app: a hardened DigitalOcean droplet behind Traefik with Let&rsquo;s Encrypt HTTPS, and a GitHub Actions pipeline that tests every Docker image before promoting it from QA to production.</p>
+            <ul>
+              <li>Firewall allows only SSH, HTTP and HTTPS; SSH is key-only, rate-limited and has no root login</li>
+              <li>A failed test blocks the deploy, and the pipeline waits until the live site reports the new commit</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              <li>DigitalOcean</li><li>Docker</li><li>nginx</li><li>Traefik</li><li>GitHub Actions</li>
+            </ul>
+            <p class="links">
+              <a href="/projects/self-hosted-ci.html">Read the case study</a>
+              <a href="https://github.com/DylanJHrusko/trifffling-site">Code</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="experience" aria-labelledby="experience-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="experience-title">Experience</h2>
+          <p>An internship building production web features, and years of leading a team.</p>
+        </div>
+
+        <ol class="timeline">
+          <li class="job">
+            <p class="when">Dec 2025 &ndash; Present</p>
+            <div>
+              <h3>Web Development Intern</h3>
+              <p class="org">FIQ AI</p>
+              <ul>
+                <li>Designed a hybrid client/server architecture for real-time emotion detection, splitting work between the browser and the server to keep latency low</li>
+                <li>Used WebSockets for persistent, real-time communication between client and server</li>
+                <li>Built and debugged REST API calls between the front end, back end and third-party services</li>
+                <li>Migrated the platform&rsquo;s speech-to-text pipeline to AssemblyAI, raising filler-word detection accuracy from about 20% to 95%</li>
+              </ul>
+              <ul class="tags" aria-label="Technologies">
+                <li>WebSockets</li><li>REST APIs</li><li>AssemblyAI</li><li>JavaScript</li>
+              </ul>
+            </div>
+          </li>
+          <li class="job">
+            <p class="when">May 2018 &ndash; Present</p>
+            <div>
+              <h3>Shift Supervisor</h3>
+              <p class="org">Starbucks</p>
+              <ul>
+                <li>Coach and supervise a team of five baristas per shift, adjusting the workflow to keep order times low</li>
+                <li>Train and onboard new hires on procedures, inventory management and customer service standards</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+
+        <div class="edu">
+          <div>
+            <h3>New Jersey Institute of Technology</h3>
+            <p>B.S. in Information Technology &middot; Sep 2023 &ndash; Dec 2027 (expected)</p>
+          </div>
+          <div>
+            <h3>Brookdale Community College</h3>
+            <p>A.A.S. in Automotive Technology &middot; 2019 &ndash; 2021</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="skills-title">Skills</h2>
+        </div>
+        <div class="skills">
+          <div>
+            <h3>Languages &amp; databases</h3>
+            <ul class="tags"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>Bash</li><li>MySQL</li><li>SQLite</li></ul>
+          </div>
+          <div>
+            <h3>Servers &amp; DevOps</h3>
+            <ul class="tags"><li>Docker</li><li>nginx</li><li>Traefik</li><li>DigitalOcean</li><li>GitHub Actions</li><li>Virtual machines</li></ul>
+          </div>
+          <div>
+            <h3>AI &amp; APIs</h3>
+            <ul class="tags"><li>RAG</li><li>Embeddings</li><li>Gemini API</li><li>Claude API</li><li>AssemblyAI</li><li>REST</li><li>WebSockets</li></ul>
+          </div>
+          <div>
+            <h3>Networking</h3>
+            <ul class="tags"><li>Cisco IOS</li><li>Packet Tracer</li><li>Wireshark</li><li>Inter-VLAN routing</li><li>DHCP / DNS</li><li>SSH</li><li>Structured cabling</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="contact">
+          <div>
+            <h2 id="contact-title">Let&rsquo;s talk</h2>
+            <p>I&rsquo;m looking for a Summer 2027 internship in software or application development. The best way to reach me is a message on LinkedIn.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://www.linkedin.com/in/dylanhrusko">Message me on LinkedIn</a>
+            <a class="btn" href="https://github.com/DylanJHrusko">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Dylan Hrusko &middot; Self-hosted on DigitalOcean</p>
+      <p id="release-note">Deployed by GitHub Actions <span id="env" class="badge">Production</span> commit <code id="commit">&hellip;</code></p>
+    </div>
+  </footer>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-hosted server &amp; CI/CD — case study | Dylan Hrusko</title>
+  <meta name="description" content="Case study: a hardened DigitalOcean server behind Traefik with HTTPS, and a GitHub Actions pipeline that tests every image before promoting it from QA to production.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Dylan Hrusko, home"><span class="brand-mark" aria-hidden="true">DH</span>Dylan Hrusko</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#skills">Skills</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="case-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Case study &middot; Infrastructure</p>
+        <h1>A self-hosted server with a pipeline that won&rsquo;t ship broken builds</h1>
+        <p class="lede">I set up and hardened my own Linux server, put a reverse proxy with automatic HTTPS in front of it, and built a GitHub Actions pipeline that tests every change before promoting it from QA to production. This page was delivered by that pipeline.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/DylanJHrusko/trifffling-site">Site &amp; pipeline code</a>
+          <a class="btn" href="https://github.com/DylanJHrusko/trifffling-site/actions">Pipeline runs</a>
+          <a class="btn" href="https://github.com/DylanJHrusko/my-server-studio">Server notes</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Individual project</dd></div>
+          <div><dt>When</dt><dd>Oct 2026, extended since</dd></div>
+          <div><dt>Stack</dt><dd>DigitalOcean, Docker, Traefik, nginx, GitHub Actions</dd></div>
+          <div><dt>Hosts</dt><dd>This site, its QA copy and my RAG app</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="wrap case-body">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#goal">The goal</a></li>
+          <li><a href="#server">The server</a></li>
+          <li><a href="#pipeline">The pipeline</a></li>
+          <li><a href="#evidence">Evidence</a></li>
+          <li><a href="#lessons">What I learned</a></li>
+        </ol>
+      </nav>
+
+      <div class="prose">
+        <section id="goal" aria-labelledby="goal-h">
+          <h2 id="goal-h">The goal</h2>
+          <p>Run my own sites on a server I control, with separate QA and production environments, so that a change reaches the public only after it has been tested, and a failed test stops it.</p>
+        </section>
+
+        <section id="server" aria-labelledby="server-h">
+          <h2 id="server-h">The server</h2>
+          <ul>
+            <li><strong>Hosting:</strong> an Ubuntu droplet on DigitalOcean, running each site as a Docker container.</li>
+            <li><strong>Routing and HTTPS:</strong> Traefik as the reverse proxy, with Let&rsquo;s Encrypt certificates issued and renewed automatically. GoDaddy DNS points the production and QA subdomains at the server.</li>
+            <li><strong>Firewall:</strong> a DigitalOcean Cloud Firewall plus UFW, allowing only SSH (22), HTTP (80) and HTTPS (443).</li>
+            <li><strong>SSH:</strong> key-only login as a non-root user with sudo; root login and password login are disabled, and SSH is rate-limited.</li>
+            <li><strong>Containers:</strong> each site runs as a non-root user with a read-only filesystem and no Linux capabilities.</li>
+          </ul>
+        </section>
+
+        <section id="pipeline" aria-labelledby="pipeline-h">
+          <h2 id="pipeline-h">The pipeline</h2>
+          <p>A push to the <code>qa</code> branch deploys to the QA site. Merging <code>qa</code> into <code>main</code> promotes the same, already-tested change to production.</p>
+          <ol class="flow">
+            <li><b>Validate</b><span>Tests check the page and the server config (no inline scripts, nginx hides its version, non-root image)</span></li>
+            <li><b>Build</b><span>One Docker image, stamped with the exact Git commit</span></li>
+            <li><b>Smoke-test</b><span>Run that image locked down and check it serves the page and reports its commit</span></li>
+            <li><b>Publish</b><span>Push the tested image to Docker Hub as <code>:qa</code> or <code>:prod</code></span></li>
+            <li><b>Deploy &amp; confirm</b><span>The server picks up the new image; the pipeline waits until the live site reports the new commit</span></li>
+          </ol>
+          <p>Any failed check stops the job before anything is published. GitHub never holds a key to the server: the server pulls new images itself, so a compromised CI secret can&rsquo;t log in to it.</p>
+        </section>
+
+        <section id="evidence" aria-labelledby="evidence-h">
+          <h2 id="evidence-h">Evidence</h2>
+          <ul>
+            <li>The footer of every page shows which environment you&rsquo;re on and the commit it was built from, read live from the running container.</li>
+            <li>Each pipeline run on <a href="https://github.com/DylanJHrusko/trifffling-site/actions">GitHub Actions</a> records the tests, the published image and the commit that went live.</li>
+            <li>Screenshots of a QA-to-production promotion and the SSH hardening checks are in the <a href="https://github.com/DylanJHrusko/trifffling-site/tree/main/docs/evidence">repository&rsquo;s evidence folder</a>.</li>
+            <li>The same server hosts my <a href="/projects/rag-glass-box.html">RAG app</a>, deployed with its own tested pipeline and its API key kept only on the server.</li>
+          </ul>
+        </section>
+
+        <section id="lessons" aria-labelledby="lessons-h">
+          <h2 id="lessons-h">What I learned</h2>
+          <ul>
+            <li><strong>Promote, don&rsquo;t rebuild.</strong> QA and production run the identical image, so what passed in QA is exactly what ships, and the commit in the footer proves which one is live.</li>
+            <li><strong>Shared limits are real.</strong> Docker Hub limits anonymous downloads per IP address, and an updater that checks every minute uses up that allowance. Copying an already-tested image to the server got a deploy unstuck without rebuilding it.</li>
+            <li><strong>Secrets belong on the server, not in CI.</strong> Keeping deploy access off GitHub made the pipeline simpler and safer.</li>
+          </ul>
+        </section>
+
+        <div class="next-case">
+          <p>See what runs on this server.</p>
+          <a class="btn" href="/projects/rag-glass-box.html">RAG Glass Box case study &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Dylan Hrusko &middot; Self-hosted on DigitalOcean</p>
+      <p>Deployed by GitHub Actions <span id="env" class="badge">Production</span> commit <code id="commit">&hellip;</code></p>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
