@@ -35,8 +35,8 @@
           <p class="sub">B.S. in Information Technology at NJIT (expected December 2027) and web development intern at FIQ AI, where I work on real-time client/server features and speech-to-text.</p>
           <p class="looking"><span class="dot" aria-hidden="true"></span><span><strong>Open to</strong> Summer 2027 software and application development internships</span></p>
           <div class="actions">
-            <a class="btn btn-primary" href="/projects/rag-glass-box.html">Read the RAG case study</a>
-            <a class="btn" href="https://rag.trifffling.com">Try the live app</a>
+            <a class="btn btn-primary" href="/projects/coverage.html">Read the Coverage case study</a>
+            <a class="btn" href="https://coverage.trifffling.com">Try Coverage</a>
             <a class="btn" href="https://github.com/DylanJHrusko">GitHub</a>
           </div>
         </div>
@@ -49,8 +49,8 @@
               <dd>Filler-word detection accuracy after I migrated FIQ AI&rsquo;s speech-to-text pipeline to AssemblyAI</dd>
             </div>
             <div>
-              <dt>44 / 48</dt>
-              <dd>Live evaluation checks passed by my RAG app across four retrieval modes</dd>
+              <dt>2 live AI apps</dt>
+              <dd>A job-finder built with a teammate and my own RAG app, both running on a server I set up and secured</dd>
             </div>
             <div>
               <dt>QA &rarr; Prod</dt>
@@ -69,27 +69,45 @@
         </div>
 
         <div class="projects">
-          <article class="card featured" aria-labelledby="p-rag">
+          <article class="card featured" aria-labelledby="p-coverage">
             <div class="featured-grid">
               <div>
-                <p class="kicker">Case study &middot; Individual project &middot; Live</p>
-                <h3 id="p-rag">RAG Glass Box</h3>
-                <p>A retrieval-augmented generation app that shows its work: it answers questions about course material with citations you can check, compares keyword, vector, hybrid and knowledge-graph retrieval side by side, and says &ldquo;I don&rsquo;t know&rdquo; when the sources don&rsquo;t cover a question.</p>
+                <p class="kicker">Case study &middot; Group project &middot; Live demo</p>
+                <h3 id="p-coverage">Coverage &mdash; AI job finder</h3>
+                <p>Built with a teammate, Alex Wiemer: matches job postings to a student&rsquo;s target role and resume, then shows which skills they cover and which they&rsquo;re missing. Every match and every gap quotes the posting it came from, and the app says &ldquo;not stated in the posting&rdquo; instead of guessing.</p>
+                <p><strong>My part:</strong> the retrieval engine, the CI/CD pipeline and hosting on my server, plus code review.</p>
                 <ul class="tags" aria-label="Technologies">
-                  <li>Python</li><li>Gemini API</li><li>SQLite</li><li>Knowledge graph</li><li>Docker</li><li>GitHub Actions</li>
+                  <li>Python</li><li>RAG</li><li>BM25</li><li>Docker</li><li>GitHub Actions</li><li>Traefik</li>
                 </ul>
               </div>
               <dl class="stats">
-                <div><dt>44/48</dt><dd>evaluation checks passed</dd></div>
-                <div><dt>4</dt><dd>retrieval modes compared</dd></div>
-                <div><dt>0</dt><dd>secrets in the image, repo or responses</dd></div>
+                <div><dt>2</dt><dd>teammates, every change reviewed by the other</dd></div>
+                <div><dt>4 of 5</dt><dd>hosted evaluation checks passed; the fifth is explained</dd></div>
+                <div><dt>0</dt><dd>resumes stored or logged</dd></div>
               </dl>
             </div>
             <p class="links">
+              <a href="/projects/coverage.html">Read the case study</a>
+              <a href="https://coverage.trifffling.com">Open the live demo</a>
+              <a href="https://github.com/ACW900/IS373-Group-Project">Code &amp; group record</a>
+            </p>
+          </article>
+
+          <article class="card" aria-labelledby="p-rag">
+            <p class="kicker">Case study &middot; Individual project &middot; Live</p>
+            <h3 id="p-rag">RAG Glass Box</h3>
+            <p>My individual RAG app: answers questions about course material with citations you can check, compares four retrieval modes side by side, and says &ldquo;I don&rsquo;t know&rdquo; when the sources don&rsquo;t cover a question. Its retrieval engine became the foundation of Coverage.</p>
+            <ul>
+              <li>44 of 48 live evaluation checks passed across four retrieval modes</li>
+              <li>API key kept only on the server; never in the image, the code or any response</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              <li>Python</li><li>Gemini API</li><li>SQLite</li><li>Knowledge graph</li>
+            </ul>
+            <p class="links">
               <a href="/projects/rag-glass-box.html">Read the case study</a>
-              <a href="https://rag.trifffling.com">Open the live app</a>
+              <a href="https://rag.trifffling.com">Live app</a>
               <a href="https://github.com/DylanJHrusko/is373-individual-record/tree/main/rag-glass-box">Code</a>
-              <a href="https://github.com/DylanJHrusko/is373-individual-record/blob/main/docs/2-rag-technical.md">Research record</a>
             </p>
           </article>
 

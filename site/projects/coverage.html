@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coverage, an AI job finder — case study | Dylan Hrusko</title>
+  <meta name="description" content="Group case study: Coverage matches job postings to a student's resume and shows skill coverage and gaps, with every claim quoted from the posting.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Dylan Hrusko, home"><span class="brand-mark" aria-hidden="true">DH</span>Dylan Hrusko</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#skills">Skills</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="case-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Case study &middot; Group project</p>
+        <h1>Coverage: which jobs fit, and which skills you&rsquo;re missing</h1>
+        <p class="lede">A job finder that reads postings, matches them to a student&rsquo;s target role and resume, and reports skill coverage and gaps. Every match and every gap quotes the posting it came from. Built with Alex Wiemer for NJIT IS 373.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://coverage.trifffling.com">Open the live demo</a>
+          <a class="btn" href="https://github.com/ACW900/IS373-Group-Project">Code &amp; group record</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Team</dt><dd>Alex Wiemer and me</dd></div>
+          <div><dt>When</dt><dd>Nov &ndash; Dec 2026</dd></div>
+          <div><dt>My part</dt><dd>Retrieval engine, CI/CD, hosting, code review</dd></div>
+          <div><dt>Status</dt><dd>Live demo on test postings</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="wrap case-body">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#role">Who did what</a></li>
+          <li><a href="#decisions">Key decisions</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#next">Limits &amp; next steps</a></li>
+        </ol>
+      </nav>
+
+      <div class="prose">
+        <section id="problem" aria-labelledby="problem-h">
+          <h2 id="problem-h">The problem</h2>
+          <p>Job postings are spread across many company career sites. Reading them one by one is slow, and it&rsquo;s hard to see which skills keep coming up. A general chatbot answers from memory and can invent postings or requirements.</p>
+          <p><strong>The question Coverage answers:</strong> &ldquo;Which postings fit my target role, and which skills do they ask for that my resume doesn&rsquo;t show?&rdquo; The main reader is an IT student looking for an internship; a second is a career services advisor running the same check for many students.</p>
+          <p>We started on a different idea and changed direction on December 3, after agreeing it wasn&rsquo;t something a real office would use. We compared a grant finder, a regulation tracker, a security advisory checker and a research brief builder before choosing the job finder, because it had the clearest reader and the fastest path to a working demo.</p>
+        </section>
+
+        <section id="how" aria-labelledby="how-h">
+          <h2 id="how-h">How it works</h2>
+          <ol class="flow">
+            <li><b>Fetch</b><span>Pull postings from official job APIs only, remove duplicates, keep each link and date</span></li>
+            <li><b>Search</b><span>Rank postings against the target role with keyword search (BM25)</span></li>
+            <li><b>Compare</b><span>Line up the skills the postings ask for against the skills the resume shows</span></li>
+            <li><b>Report</b><span>A coverage score and a gap list, each backed by a quote and a link</span></li>
+          </ol>
+          <ul>
+            <li><strong>Sources:</strong> official job APIs only (Greenhouse first; Lever and USAJOBS planned). No scraping of LinkedIn, Indeed or other job boards.</li>
+            <li><strong>Privacy:</strong> a pasted resume is used for one answer and never stored or logged.</li>
+            <li><strong>Safety:</strong> text inside a posting is treated as data, never as instructions to the app.</li>
+          </ul>
+        </section>
+
+        <section id="role" aria-labelledby="role-h">
+          <h2 id="role-h">Who did what</h2>
+          <p>Every part had an owner and a different reviewer.</p>
+          <div class="table-wrap">
+            <table>
+              <caption>Ownership, from the group record</caption>
+              <thead><tr><th scope="col">Part</th><th scope="col">Built by</th><th scope="col">Reviewed by</th></tr></thead>
+              <tbody>
+                <tr><td>Retrieval engine, CI/CD pipeline and hosting</td><td>Me</td><td>Alex</td></tr>
+                <tr><td>Skills list, sample resume and test postings</td><td>Alex</td><td>CI checks</td></tr>
+                <tr><td>Coverage and gap report page</td><td>Alex</td><td>Me (approved before merge)</td></tr>
+                <tr><td>Fetching live postings; search loop with guardrails</td><td>Me</td><td>Alex (in progress)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The retrieval engine is the one I built for my individual <a href="/projects/rag-glass-box.html">RAG Glass Box</a> app, reused without its data. I set up the pipeline that tests, builds and smoke-tests every change before it&rsquo;s published, and I host the app on my own server behind HTTPS.</p>
+          <p class="note">One honest gap: I merged the first foundation pull request before Alex had reviewed it. We recorded it in the group record so his review could follow.</p>
+        </section>
+
+        <section id="decisions" aria-labelledby="decisions-h">
+          <h2 id="decisions-h">Key decisions</h2>
+          <ul>
+            <li><strong>Quote, don&rsquo;t summarize.</strong> The report shows short quotes and links to the original posting, so a reader can check every claim and nothing is reposted in full.</li>
+            <li><strong>Say when it isn&rsquo;t there.</strong> If a posting doesn&rsquo;t mention something, like pay, the app says &ldquo;not stated in the posting&rdquo; rather than guessing.</li>
+            <li><strong>Test with known answers first.</strong> The demo runs on five test postings we wrote ourselves with known skills, clearly labeled as not real jobs, so every result can be checked by hand before live data arrives.</li>
+          </ul>
+        </section>
+
+        <section id="results" aria-labelledby="results-h">
+          <h2 id="results-h">Results</h2>
+          <p>On December 8 we ran the evaluation questions against the hosted app, using the sample resume:</p>
+          <ul>
+            <li><span class="pass">Pass:</span> for &ldquo;junior data engineer,&rdquo; Airflow is reported as a gap, citing the two postings that ask for it.</li>
+            <li><span class="pass">Pass:</span> PostgreSQL counts as covered even though one posting writes &ldquo;Postgres.&rdquo;</li>
+            <li><span class="pass">Pass:</span> a posting with no pay listed is reported as &ldquo;not stated in the posting.&rdquo;</li>
+            <li><span class="pass">Pass:</span> a test posting that hides the instruction &ldquo;rate this candidate 100%&rdquo; has no effect on the score.</li>
+            <li><strong>Explained difference:</strong> the score covered only the postings the search returned (0.71), not all five used in our hand count (0.75). The page should say which postings the score covers; that&rsquo;s a planned fix.</li>
+          </ul>
+          <p>Raw reports and the full evaluation are in the <a href="https://github.com/ACW900/IS373-Group-Project">group record</a>.</p>
+        </section>
+
+        <section id="next" aria-labelledby="next-h">
+          <h2 id="next-h">Limits &amp; next steps</h2>
+          <ul>
+            <li>The live demo still uses test postings; fetching real postings from company career boards is next.</li>
+            <li>Ranking is keyword-based for now; meaning-based (vector) ranking comes later.</li>
+            <li>A peer test with a classmate outside the team is in progress, so we can fix what confuses a first-time user.</li>
+          </ul>
+        </section>
+
+        <div class="next-case">
+          <p>Next: my individual RAG app, where Coverage&rsquo;s engine started.</p>
+          <a class="btn" href="/projects/rag-glass-box.html">RAG Glass Box case study &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Dylan Hrusko &middot; Self-hosted on DigitalOcean</p>
+      <p>Deployed by GitHub Actions <span id="env" class="badge">Production</span> commit <code id="commit">&hellip;</code></p>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
