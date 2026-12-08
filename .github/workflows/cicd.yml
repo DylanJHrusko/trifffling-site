@@ -11,13 +11,16 @@ on:
 
 permissions:
   contents: read
+  packages: write   # push to GitHub's container registry with the workflow's own token
 
 concurrency:
   group: cicd-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  IMAGE: dylanhrusko/trifffling-site
+  # GitHub's registry (like the Coverage app): no Docker Hub pull limits on the server,
+  # and no personal token stored here.
+  IMAGE: ghcr.io/dylanjhrusko/trifffling-site
 
 jobs:
   pipeline:
@@ -60,14 +63,15 @@ jobs:
           echo "Container serves the page, reports commit $GITHUB_SHA, hides its version, and is not root."
           docker rm -f smoke
 
-      - name: Log in to Docker Hub (secret from GitHub Actions)
+      - name: Log in to GitHub's container registry (workflow token, push only)
         if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
-          username: dylanhrusko
-          password: ${{ secrets.DOCKER_API_KEY }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push the tested image to Docker Hub
+      - name: Push the tested image to GitHub's container registry
         if: github.event_name == 'push'
         run: |
           docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:${{ steps.target.outputs.tag }}"
@@ -88,7 +92,7 @@ jobs:
                 echo "- URL: $URL"
                 echo "- Commit: \`$GITHUB_SHA\`"
                 echo "- Image: \`$IMAGE:sha-$GITHUB_SHA\` (also tagged \`:${{ steps.target.outputs.tag }}\`)"
-                echo "- Registry: https://hub.docker.com/r/dylanhrusko/trifffling-site/tags"
+                echo "- Registry: https://github.com/DylanJHrusko/trifffling-site/pkgs/container/trifffling-site"
               } >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

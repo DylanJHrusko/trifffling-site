@@ -9,8 +9,8 @@ A simple containerized website deployed to my own DigitalOcean Droplet with GitH
 
 | Branch | Deploys to | Image tag |
 |---|---|---|
-| `qa` | QA — https://qa.trifffling.com | `dylanhrusko/trifffling-site:qa` |
-| `main` | Production — https://trifffling.com | `dylanhrusko/trifffling-site:prod` |
+| `qa` | QA — https://qa.trifffling.com | `ghcr.io/dylanjhrusko/trifffling-site:qa` |
+| `main` | Production — https://trifffling.com | `ghcr.io/dylanjhrusko/trifffling-site:prod` |
 
 1. Push a change to the `qa` branch. It deploys to QA only; production is unchanged.
 2. After checking QA, open a pull request from `qa` into `main`. The PR runs the same checks but never publishes or deploys.
@@ -24,7 +24,9 @@ A simple containerized website deployed to my own DigitalOcean Droplet with GitH
 
 **Build:** the [`Dockerfile`](Dockerfile) copies the site into the official unprivileged nginx image (UID 101, port 8080) and writes the commit SHA into `/version.json`.
 
-**Delivery:** the tested image is pushed to Docker Hub as `sha-<commit>` plus `:qa` or `:prod`, using the `DOCKER_API_KEY` GitHub Actions secret. On the server, [WUD](https://getwud.app) checks Docker Hub every minute and recreates only the container whose tag changed. The workflow's last step waits until the public site reports the new commit, so a green run means the change is live. GitHub holds no credentials for the server.
+**Delivery:** the tested image is pushed to GitHub's container registry (`ghcr.io`) as `sha-<commit>` plus `:qa` or `:prod`, using the workflow's own `GITHUB_TOKEN` (no stored registry secret). On the server, [WUD](https://getwud.app) checks `ghcr.io` every 2 minutes (public image, no login) and recreates only the container whose tag changed.
+
+**Why `ghcr.io` (changed Dec 8, 2026):** Docker Hub allows 100 anonymous pulls per hour per IP. WUD checking two containers every minute used all of it, so the server stopped seeing new images and the deploy step timed out. GitHub's registry has no such limit for this, matching how the Coverage app on the same server publishes. The workflow's last step waits until the public site reports the new commit, so a green run means the change is live. GitHub holds no credentials for the server.
 
 ## Repository layout
 
@@ -37,7 +39,7 @@ A simple containerized website deployed to my own DigitalOcean Droplet with GitH
 | `.github/workflows/cicd.yml` | CI/CD workflow |
 | `deploy/compose.yaml` | Server deployment: QA + production containers and the WUD updater, routed by Traefik |
 
-Image registry: https://hub.docker.com/r/dylanhrusko/trifffling-site/tags
+Image registry: https://github.com/DylanJHrusko/trifffling-site/pkgs/container/trifffling-site (Docker Hub until Dec 8, 2026)
 
 ## Test Evidence
 
@@ -53,7 +55,7 @@ The visible change: the page's release note went from "first automated deploymen
 
 Each run validated the site, built the image, smoke-tested the container, pushed to Docker Hub, and then waited until the public URL reported the new commit (see each run's summary). First deployments: [QA run 37819520163](https://github.com/DylanJHrusko/trifffling-site/actions/runs/37819520163), [production run 37819518189](https://github.com/DylanJHrusko/trifffling-site/actions/runs/37819518189).
 
-**Image registry:** https://hub.docker.com/r/dylanhrusko/trifffling-site/tags (tags `qa`, `prod`, and `sha-<commit>` for every release).
+**Image registry:** https://github.com/DylanJHrusko/trifffling-site/pkgs/container/trifffling-site (tags `qa`, `prod`, and `sha-<commit>` for every release). The October runs above used Docker Hub.
 
 **Deployed commits:** the promoted demo release was QA `5345068d837e2cc75611bb39340ac01ada18d8d0` → production `44bcae155a385302bfc6e40473636368f095ed5a`. Later documentation-only commits (this README and screenshots) took the same `qa` → pull request → `main` path, and every run passed ([all runs](https://github.com/DylanJHrusko/trifffling-site/actions)). Each site always shows its running commit at the bottom of the page and at `/version.json` — at submission: production `7b0d887`, QA `d775275` (or later if further changes are promoted).
 
@@ -95,7 +97,7 @@ Raw output: [docs/evidence/ssh-evidence.txt](docs/evidence/ssh-evidence.txt)
 
 ### How the change reached QA and production
 
-**What triggers CI:** a push to `qa` or `main`, or a pull request into `main` (checks only). **What it checks:** `tests/test_site.py` validates the page and configuration, then the built container is smoke-tested (serves the page, reports the exact commit, hides the nginx version, runs as non-root); any failure stops the job before anything is pushed. **How the image is built:** `docker build` copies the site into the unprivileged nginx image and stamps the commit into `/version.json`. **How it reaches QA and production:** the tested image is pushed to Docker Hub as `:qa` (from `qa`) or `:prod` (from `main`); WUD on the Droplet detects the new image within about a minute and recreates only that environment's container; the workflow then waits until the public URL reports the new commit.
+**What triggers CI:** a push to `qa` or `main`, or a pull request into `main` (checks only). **What it checks:** `tests/test_site.py` validates the page and configuration, then the built container is smoke-tested (serves the page, reports the exact commit, hides the nginx version, runs as non-root); any failure stops the job before anything is pushed. **How the image is built:** `docker build` copies the site into the unprivileged nginx image and stamps the commit into `/version.json`. **How it reaches QA and production:** the tested image is pushed to `ghcr.io` as `:qa` (from `qa`) or `:prod` (from `main`); WUD on the Droplet detects the new image within about 2 minutes and recreates only that environment's container; the workflow then waits until the public URL reports the new commit.
 
 ### Server hardening summary
 
