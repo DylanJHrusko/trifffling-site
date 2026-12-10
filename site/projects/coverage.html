@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coverage, an AI job finder — case study | Dylan Hrusko</title>
-  <meta name="description" content="Group case study: Coverage matches job postings to a student's resume and shows skill coverage and gaps, with every claim quoted from the posting.">
+  <meta name="description" content="Group case study: Coverage reads real job postings from company career boards, matches them to a student's resume and shows skill coverage and gaps, with every claim quoted from the posting.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -31,16 +31,16 @@
         <p class="breadcrumb"><a href="/#projects">&larr; All projects</a></p>
         <p class="eyebrow">Case study &middot; Group project</p>
         <h1>Coverage: which jobs fit, and which skills you&rsquo;re missing</h1>
-        <p class="lede">A job finder that reads postings, matches them to a student&rsquo;s target role and resume, and reports skill coverage and gaps. Every match and every gap quotes the posting it came from. Built with Alex Wiemer for NJIT IS 373.</p>
+        <p class="lede">A job finder that reads real postings from company career boards, matches them to a student&rsquo;s target role and resume, and reports skill coverage and gaps. Every match and every gap quotes the posting it came from and links to it. Built with Alex Wiemer for NJIT IS 373.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://coverage.trifffling.com">Open the live demo</a>
+          <a class="btn btn-primary" href="https://coverage.trifffling.com">Try it live</a>
           <a class="btn" href="https://github.com/ACW900/IS373-Group-Project">Code &amp; group record</a>
         </div>
         <dl class="facts">
           <div><dt>Team</dt><dd>Alex Wiemer and me</dd></div>
           <div><dt>When</dt><dd>Nov &ndash; Dec 2026</dd></div>
-          <div><dt>My part</dt><dd>Retrieval engine, CI/CD, hosting, code review</dd></div>
-          <div><dt>Status</dt><dd>Live demo on test postings</dd></div>
+          <div><dt>My part</dt><dd>Live posting fetch, the harness and its guardrails, CI/CD, hosting, code review</dd></div>
+          <div><dt>Status</dt><dd>Live on 423 real postings from 15 companies, refreshed daily</dd></div>
         </dl>
       </div>
     </div>
@@ -50,11 +50,15 @@
         <p>On this page</p>
         <ol>
           <li><a href="#problem">The problem</a></li>
+          <li><a href="#walkthrough">One answer, start to finish</a></li>
           <li><a href="#how">How it works</a></li>
+          <li><a href="#choice">Keyword, vector or graph?</a></li>
           <li><a href="#role">Who did what</a></li>
-          <li><a href="#decisions">Key decisions</a></li>
-          <li><a href="#results">Results</a></li>
-          <li><a href="#next">Limits &amp; next steps</a></li>
+          <li><a href="#checks">Checks and what changed</a></li>
+          <li><a href="#peer">Peer review</a></li>
+          <li><a href="#pause">Before you trust it</a></li>
+          <li><a href="#next">Unfinished</a></li>
+          <li><a href="#help">Help received</a></li>
         </ol>
       </nav>
 
@@ -62,73 +66,134 @@
         <section id="problem" aria-labelledby="problem-h">
           <h2 id="problem-h">The problem</h2>
           <p>Job postings are spread across many company career sites. Reading them one by one is slow, and it&rsquo;s hard to see which skills keep coming up. A general chatbot answers from memory and can invent postings or requirements.</p>
-          <p><strong>The question Coverage answers:</strong> &ldquo;Which postings fit my target role, and which skills do they ask for that my resume doesn&rsquo;t show?&rdquo; The main reader is an IT student looking for an internship; a second is a career services advisor running the same check for many students.</p>
-          <p>We started on a different idea and changed direction on December 3, after agreeing it wasn&rsquo;t something a real office would use. We compared a grant finder, a regulation tracker, a security advisory checker and a research brief builder before choosing the job finder, because it had the clearest reader and the fastest path to a working demo.</p>
+          <p><strong>The question Coverage answers:</strong> &ldquo;Which postings fit my target role, and which skills do they ask for that my resume doesn&rsquo;t show?&rdquo; The main reader is an IT student looking for an internship or first job; a second is a career services advisor running the same check for many students.</p>
+          <p>We started on a different idea and changed direction on December 3, after agreeing it wasn&rsquo;t something a real office would use. We compared a grant finder, a regulation tracker, a security advisory checker and a research brief builder before choosing the job finder, because it had the clearest reader and a public data source we were allowed to use.</p>
+        </section>
+
+        <section id="walkthrough" aria-labelledby="walkthrough-h">
+          <h2 id="walkthrough-h">One answer, start to finish</h2>
+          <p>Here is one real output, followed from its source to the page (December 9, 2026).</p>
+          <ol>
+            <li><strong>Source.</strong> Lyft publishes its openings through the <a href="https://developers.greenhouse.io/job-board.html">Greenhouse Job Board API</a>, a public API meant for exactly this. Our fetch tool asks it for Lyft&rsquo;s board once a day, along with 14 other companies.</li>
+            <li><strong>Stored with its origin.</strong> The fetch keeps Lyft&rsquo;s <em>Data Engineer</em> posting with its company, posting ID <code>8931413002</code>, link, fetch date and a hash of its text, then splits the text into passages with IDs like <code>s1-lyft-8931413002#6</code>.</li>
+            <li><strong>Search.</strong> A student types &ldquo;junior data engineer&rdquo; and leaves the sample resume in. Keyword search puts Lyft&rsquo;s Data Engineer postings first.</li>
+            <li><strong>Compare.</strong> The sample resume lists Python, PostgreSQL, Git, Docker, Linux and REST APIs. SQL is asked for by 5 of the top postings, but the resume doesn&rsquo;t say &ldquo;SQL&rdquo;, so it&rsquo;s reported as a gap.</li>
+            <li><strong>The claim and its proof.</strong> The gap cites passage <code>s1-lyft-8931413002#6</code> and quotes it word for word: &ldquo;understanding of distributed systems, microservices, and database design (SQL and NoSQL).&rdquo; The <a href="https://app.careerpuck.com/job-board/lyft/job/8931413002?gh_jid=8931413002">original posting</a> is one click away.</li>
+          </ol>
+          <p>That gap also shows a limit worth knowing: someone who knows PostgreSQL probably knows SQL, but the resume never says the word, so the app reports it. The reader can see why and decide.</p>
         </section>
 
         <section id="how" aria-labelledby="how-h">
           <h2 id="how-h">How it works</h2>
+          <p>Each search is one run of a small <strong>harness</strong>: it calls four tools in a fixed order, checks every tool call against its guardrails, and logs each step. The page shows that log under the results (&ldquo;How this answer was built&rdquo;).</p>
           <ol class="flow">
-            <li><b>Fetch</b><span>Pull postings from official job APIs only, remove duplicates, keep each link and date</span></li>
-            <li><b>Search</b><span>Rank postings against the target role with keyword search (BM25)</span></li>
-            <li><b>Compare</b><span>Line up the skills the postings ask for against the skills the resume shows</span></li>
-            <li><b>Report</b><span>A coverage score and a gap list, each backed by a quote and a link</span></li>
+            <li><b>Fetch</b><span>Real postings from 15 Greenhouse company boards, tech titles only, duplicates merged, refreshed every morning</span></li>
+            <li><b>Search</b><span>Rank postings for the target role with keyword search (BM25), weighting job titles</span></li>
+            <li><b>Compare</b><span>Skills that at least 2 of the top postings ask for, against the skills the resume shows</span></li>
+            <li><b>Report</b><span>A coverage score and a gap list, every claim quoted from a passage and linked to its posting</span></li>
           </ol>
           <ul>
-            <li><strong>Sources:</strong> official job APIs only (Greenhouse first; Lever and USAJOBS planned). No scraping of LinkedIn, Indeed or other job boards.</li>
-            <li><strong>Privacy:</strong> a pasted resume is used for one answer and never stored or logged.</li>
-            <li><strong>Safety:</strong> text inside a posting is treated as data, never as instructions to the app.</li>
+            <li><strong>Guardrails:</strong> the only allowed host is <code>boards-api.greenhouse.io</code>; a run may make at most 6 tool calls and, for now, 0 AI model calls; an unknown tool is refused. A run that hits a limit stops and says why.</li>
+            <li><strong>Claim check:</strong> before the answer is shown, every quote is matched word for word against the passage it cites. A claim that fails is dropped and listed in the run log.</li>
+            <li><strong>Sources:</strong> official job APIs only. No scraping of LinkedIn, Indeed or other job boards, and no logging in anywhere. At most one request a second.</li>
+            <li><strong>Privacy:</strong> a pasted resume is used for one answer and never stored or logged; the run log records only its length.</li>
+            <li><strong>Safety:</strong> text inside a posting is data, never instructions. The plan is fixed before any posting is read, so a posting that says &ldquo;ignore your instructions&rdquo; can&rsquo;t change what the harness does.</li>
           </ul>
+        </section>
+
+        <section id="choice" aria-labelledby="choice-h">
+          <h2 id="choice-h">Keyword, vector or graph?</h2>
+          <p><strong>We chose keyword search (BM25) for this version, and did not build vector or graph retrieval for Coverage.</strong> The reasons:</p>
+          <ul>
+            <li><strong>The claim is about exact words.</strong> &ldquo;This posting asks for Airflow&rdquo; is true or false based on the words in the posting. Keyword matching lets every claim show the exact words that triggered it, which is what makes the output checkable.</li>
+            <li><strong>No model in the loop yet.</strong> Vectors need an embedding model (Gemini in our engine). Leaving it out means no API key on the server, no cost, and no way for a model to invent a requirement.</li>
+            <li><strong>Evidence from my individual app.</strong> I compared all four methods on my <a href="https://rag.trifffling.com">Ship Log</a> RAG app: vector 15/15, hybrid 14/15, keyword 10/15 and graph 6/15. Vectors win when the question uses different words than the text, so they are the right next step for ranking (a posting called &ldquo;Analytics Engineer&rdquo; that describes data pipelines should match &ldquo;data engineer&rdquo;). Graph retrieval scored lowest there and wouldn&rsquo;t add much to a list of postings and skills, so we left it out.</li>
+          </ul>
+          <p>The cost of this choice showed up on real data, and we fixed part of it (see the next section): a rare word like &ldquo;junior&rdquo; outweighed the job title until Alex added title weighting. Meaning-based ranking is still unbuilt.</p>
         </section>
 
         <section id="role" aria-labelledby="role-h">
           <h2 id="role-h">Who did what</h2>
-          <p>Every part had an owner and a different reviewer.</p>
+          <p>Each part had an owner and a different reviewer. Where the review didn&rsquo;t happen before merging, the table says so.</p>
           <div class="table-wrap">
             <table>
-              <caption>Ownership, from the group record</caption>
+              <caption>Ownership, from the group record and the pull requests</caption>
               <thead><tr><th scope="col">Part</th><th scope="col">Built by</th><th scope="col">Reviewed by</th></tr></thead>
               <tbody>
-                <tr><td>Retrieval engine, CI/CD pipeline and hosting</td><td>Me</td><td>Alex</td></tr>
-                <tr><td>Skills list, sample resume and test postings</td><td>Alex</td><td>CI checks</td></tr>
-                <tr><td>Coverage and gap report page</td><td>Alex</td><td>Me (approved before merge)</td></tr>
-                <tr><td>Fetching live postings; search loop with guardrails</td><td>Me</td><td>Alex (in progress)</td></tr>
+                <tr><td>Retrieval engine (reused from my individual app), CI/CD pipeline and hosting</td><td>Me</td><td>CI checks; I merged <a href="https://github.com/ACW900/IS373-Group-Project/pull/3">PR #3</a> before Alex reviewed it</td></tr>
+                <tr><td>Skills list, sample resume and test postings (<a href="https://github.com/ACW900/IS373-Group-Project/issues/7">#7</a>)</td><td>Alex</td><td>CI checks only</td></tr>
+                <tr><td>Coverage and gap report page (<a href="https://github.com/ACW900/IS373-Group-Project/issues/8">#8</a>)</td><td>Alex</td><td>Me, approved before merge</td></tr>
+                <tr><td>Fetching real postings from Greenhouse (<a href="https://github.com/ACW900/IS373-Group-Project/pull/16">PR #16</a>)</td><td>Me</td><td>CI checks; I merged it before Alex reviewed it</td></tr>
+                <tr><td>Harness, guardrails, run log and claim check (<a href="https://github.com/ACW900/IS373-Group-Project/pull/17">PR #17</a>)</td><td>Me</td><td>Alex, approved before merge</td></tr>
+                <tr><td>Daily fetch on the server (<a href="https://github.com/ACW900/IS373-Group-Project/pull/18">PR #18</a>)</td><td>Me</td><td>Alex, approved before merge</td></tr>
+                <tr><td>Title-weighted ranking fix (<a href="https://github.com/ACW900/IS373-Group-Project/pull/19">PR #19</a>)</td><td>Alex</td><td>Me, approved before merge</td></tr>
               </tbody>
             </table>
           </div>
-          <p>The retrieval engine is the one I built for my individual RAG app, reused without its data. I set up the pipeline that tests, builds and smoke-tests every change before it&rsquo;s published, and I host the app on my own server behind HTTPS.</p>
-          <p class="note">One honest gap: I merged the first foundation pull request before Alex had reviewed it. We recorded it in the group record so his review could follow.</p>
+          <p><strong>What I personally built:</strong> the fetch tool and its database (Greenhouse client, HTML cleanup, title filter, merging copies of one job listed in several cities, safe re-fetching); the harness with its guardrails, run log and claim check; the CI/CD pipeline that tests, builds and smoke-tests every change; and the hosting on my DigitalOcean server, including the timers that deploy new code and refresh postings automatically.</p>
+          <p><strong>What I checked:</strong> Alex&rsquo;s report page (#8) and ranking fix (#19), the real fetch run twice on my laptop and once on the server, and the hosted site after each deploy.</p>
+          <p class="note">An honest gap: I merged four of my own pull requests (#3, #4, #10 and #16) before Alex had reviewed them. None has had an after-the-fact review yet. The group record lists them, and from #17 on every change was approved by the other person first.</p>
         </section>
 
-        <section id="decisions" aria-labelledby="decisions-h">
-          <h2 id="decisions-h">Key decisions</h2>
-          <ul>
-            <li><strong>Quote, don&rsquo;t summarize.</strong> The report shows short quotes and links to the original posting, so a reader can check every claim and nothing is reposted in full.</li>
-            <li><strong>Say when it isn&rsquo;t there.</strong> If a posting doesn&rsquo;t mention something, like pay, the app says &ldquo;not stated in the posting&rdquo; rather than guessing.</li>
-            <li><strong>Test with known answers first.</strong> The demo runs on five test postings we wrote ourselves with known skills, clearly labeled as not real jobs, so every result can be checked by hand before live data arrives.</li>
-          </ul>
-        </section>
-
-        <section id="results" aria-labelledby="results-h">
-          <h2 id="results-h">Results</h2>
-          <p>On December 8 we ran the evaluation questions against the hosted app, using the sample resume:</p>
+        <section id="checks" aria-labelledby="checks-h">
+          <h2 id="checks-h">Checks and what changed</h2>
+          <p><strong>Evaluation on the hosted app (December 8, on our five test postings with known answers):</strong></p>
           <ul>
             <li><span class="pass">Pass:</span> for &ldquo;junior data engineer,&rdquo; Airflow is reported as a gap, citing the two postings that ask for it.</li>
             <li><span class="pass">Pass:</span> PostgreSQL counts as covered even though one posting writes &ldquo;Postgres.&rdquo;</li>
             <li><span class="pass">Pass:</span> a posting with no pay listed is reported as &ldquo;not stated in the posting.&rdquo;</li>
             <li><span class="pass">Pass:</span> a test posting that hides the instruction &ldquo;rate this candidate 100%&rdquo; has no effect on the score.</li>
-            <li><strong>Explained difference:</strong> the score covered only the postings the search returned (0.71), not all five used in our hand count (0.75). The page should say which postings the score covers; that&rsquo;s a planned fix.</li>
+            <li><strong>Explained difference:</strong> the score covered only the postings the search returned (0.71), not all five used in our hand count (0.75).</li>
           </ul>
-          <p>Raw reports and the full evaluation are in the <a href="https://github.com/ACW900/IS373-Group-Project">group record</a>.</p>
+          <p><strong>Checks on what I built (December 9):</strong></p>
+          <ul>
+            <li>95 automated tests run on every change, with no internet: a fake Greenhouse server stands in for the real one. They cover re-fetching, closed postings, failed fetches, the call limit, a refused host, the claim check, and a posting that tries to redirect the harness.</li>
+            <li>A real fetch run twice stored 423 postings both times, with 0 added, 0 changed and 0 removed the second time, so re-running doesn&rsquo;t pile up duplicates.</li>
+            <li>On the hosted site, <a href="https://coverage.trifffling.com/health">/health</a> reports 423 live postings from 15 boards, and every search&rsquo;s run log shows 4 tool calls, 0 model calls, and every claim checked.</li>
+          </ul>
+          <p><strong>What we improved:</strong></p>
+          <ul>
+            <li><strong>From test postings to real ones.</strong> The page now shows only real postings. The five test postings stay in the code for the automated checks.</li>
+            <li><strong>Ranking on real data.</strong> We found that &ldquo;junior data engineer&rdquo; returned a QA engineer and two security engineers first, because &ldquo;junior&rdquo; appears in only 5 of 423 postings (often as &ldquo;mentor junior engineers&rdquo;), so keyword search weighted it most. Alex fixed it by weighting job titles (<a href="https://github.com/ACW900/IS373-Group-Project/pull/19">PR #19</a>); now Lyft&rsquo;s Data Engineer postings come first, and the test-posting results didn&rsquo;t change.</li>
+            <li><strong>No more manual steps.</strong> At first, real postings only appeared after someone ran a fetch on the server by hand. A daily timer now does it.</li>
+          </ul>
+          <p>Raw outputs are in the group record&rsquo;s <a href="https://github.com/ACW900/IS373-Group-Project/tree/main/evidence">evidence folder</a>.</p>
+        </section>
+
+        <section id="peer" aria-labelledby="peer-h">
+          <h2 id="peer-h">Peer review</h2>
+          <p>We opened <a href="https://github.com/ACW900/IS373-Group-Project/issues/15">issue #15</a> for a classmate outside the team: open the site with no help, search for a role, name one missing skill and the posting that asks for it, and say what was confusing. We then fix one thing and ask them to try again.</p>
+          <p class="note"><strong>Status, December 9:</strong> no outside tester has answered yet. Their answers, the change we make and the retest will go here and in the issue by the Improve deadline (December 11).</p>
+          <p>Inside the team, every pull request from #17 on was reviewed by the other person before merging; see the links in the table above.</p>
+        </section>
+
+        <section id="pause" aria-labelledby="pause-h">
+          <h2 id="pause-h">Before you trust it</h2>
+          <p><strong>What a reader can verify:</strong> every covered skill and gap quotes the posting word for word, names the passage, and links to the original. The run log shows which postings and passages each step used.</p>
+          <p><strong>What should make a reader pause:</strong></p>
+          <ul>
+            <li><strong>Ranking matches words, not meaning.</strong> A good-fit posting that uses different words can be missed.</li>
+            <li><strong>It&rsquo;s 15 companies, not the whole market.</strong> Locations are worldwide; the page shows them but doesn&rsquo;t filter by them yet.</li>
+            <li><strong>Only skills on our list count.</strong> The list has 49 skills; a skill that isn&rsquo;t on it is never reported, as covered or missing.</li>
+            <li><strong>It reads words, not experience.</strong> A resume that says &ldquo;PostgreSQL&rdquo; but not &ldquo;SQL&rdquo; shows SQL as a gap.</li>
+            <li><strong>The score covers only the top 5 postings</strong> and only skills at least 2 of them ask for.</li>
+            <li><strong>Postings change.</strong> Data is refreshed once a day, so a posting may have closed since. Always open the original before applying.</li>
+          </ul>
         </section>
 
         <section id="next" aria-labelledby="next-h">
-          <h2 id="next-h">Limits &amp; next steps</h2>
+          <h2 id="next-h">Unfinished</h2>
           <ul>
-            <li>The live demo still uses test postings; fetching real postings from company career boards is next.</li>
-            <li>Ranking is keyword-based for now; meaning-based (vector) ranking comes later.</li>
-            <li>A peer test with a classmate outside the team is in progress, so we can fix what confuses a first-time user.</li>
+            <li>The outside peer test, our fix and the retest (<a href="https://github.com/ACW900/IS373-Group-Project/issues/15">#15</a>).</li>
+            <li>Meaning-based (vector) ranking, and letting an AI model choose the harness&rsquo;s tool calls inside the same guardrails.</li>
+            <li>A location filter, and grouping repeated companies in the gap list (it can read &ldquo;asked by Stripe, Stripe, Stripe&rdquo;).</li>
+            <li>Branch protection on the repository, so nothing can be merged without a review (<a href="https://github.com/ACW900/IS373-Group-Project/issues/2">#2</a>).</li>
           </ul>
+        </section>
+
+        <section id="help" aria-labelledby="help-h">
+          <h2 id="help-h">Help received</h2>
+          <p>Claude, an AI assistant (in Claude Code), wrote most of the code for my parts at my direction: the foundation and CI/CD pipeline, the fetch tool, the harness, the server timers and their tests. It also drafted the group record&rsquo;s rows for my work and a draft of this article. I chose what to build, kept test postings off the page, accepted the list of 15 companies it proposed, ran the server steps myself (typing my own passwords), reviewed Alex&rsquo;s pull requests, and checked the hosted site. Alex also used Claude for his parts, as the group record notes.</p>
         </section>
 
         <div class="next-case">
