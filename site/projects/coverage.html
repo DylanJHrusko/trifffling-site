@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coverage, an AI job finder — case study | Dylan Hrusko</title>
-  <meta name="description" content="Group case study: Coverage reads real job postings from company career boards, matches them to a student's resume and shows skill coverage and gaps, with every claim quoted from the posting.">
+  <meta name="description" content="Group case study: Coverage reads real job postings from company career boards, matches them to a student's resume and shows skill coverage and gaps, plus an AI summary checked against the quotes, with every claim cited to the posting.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -31,7 +31,7 @@
         <p class="breadcrumb"><a href="/#projects">&larr; All projects</a></p>
         <p class="eyebrow">Case study &middot; Group project</p>
         <h1>Coverage: which jobs fit, and which skills you&rsquo;re missing</h1>
-        <p class="lede">A job finder that reads real postings from company career boards, matches them to a student&rsquo;s target role and resume, and reports skill coverage and gaps. Every match and every gap quotes the posting it came from and links to it. Built with Alex Wiemer for NJIT IS 373.</p>
+        <p class="lede">A job finder that reads real postings from company career boards, matches them to a student&rsquo;s target role and resume, and reports skill coverage and gaps, with a short AI summary written only from the quoted passages. Every match, every gap and every summary sentence cites the posting it came from and links to it. Built with Alex Wiemer for NJIT IS 373.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://coverage.trifffling.com">Try it live</a>
           <a class="btn" href="https://github.com/ACW900/IS373-Group-Project">Code &amp; group record</a>
@@ -39,7 +39,7 @@
         <dl class="facts">
           <div><dt>Team</dt><dd>Alex Wiemer and me</dd></div>
           <div><dt>When</dt><dd>Nov &ndash; Dec 2026</dd></div>
-          <div><dt>My part</dt><dd>Live posting fetch, the harness and its guardrails, CI/CD, hosting, code review</dd></div>
+          <div><dt>My part</dt><dd>Live posting fetch, the harness and its guardrails, the AI summary step, CI/CD, hosting, code review</dd></div>
           <div><dt>Status</dt><dd>Live on 423 real postings from 15 companies, refreshed daily</dd></div>
         </dl>
       </div>
@@ -79,22 +79,25 @@
             <li><strong>Search.</strong> A student types &ldquo;junior data engineer&rdquo; and leaves the sample resume in. Keyword search puts Lyft&rsquo;s Data Engineer postings first.</li>
             <li><strong>Compare.</strong> The sample resume lists Python, PostgreSQL, Git, Docker, Linux and REST APIs. SQL is asked for by 5 of the top postings, but the resume doesn&rsquo;t say &ldquo;SQL&rdquo;, so it&rsquo;s reported as a gap.</li>
             <li><strong>The claim and its proof.</strong> The gap cites passage <code>s1-lyft-8931413002#6</code> and quotes it word for word: &ldquo;understanding of distributed systems, microservices, and database design (SQL and NoSQL).&rdquo; The <a href="https://app.careerpuck.com/job-board/lyft/job/8931413002?gh_jid=8931413002">original posting</a> is one click away.</li>
+            <li><strong>The AI summary (December 10).</strong> Gemini receives only the quotes from step 5 and the resume&rsquo;s skill names, and writes: &ldquo;However, the postings are missing skills such as SQL, CI/CD, AWS, Airflow, and Spark from your resume.&rdquo; That sentence cites five passages, including <code>s1-lyft-8931413002#6</code>, and the page lists each quote under it. A sentence that cited nothing, or named a skill its passages don&rsquo;t mention, would have been removed before display.</li>
           </ol>
           <p>That gap also shows a limit worth knowing: someone who knows PostgreSQL probably knows SQL, but the resume never says the word, so the app reports it. The reader can see why and decide.</p>
         </section>
 
         <section id="how" aria-labelledby="how-h">
           <h2 id="how-h">How it works</h2>
-          <p>Each search is one run of a small <strong>harness</strong>: it calls four tools in a fixed order, checks every tool call against its guardrails, and logs each step. The page shows that log under the results (&ldquo;How this answer was built&rdquo;).</p>
+          <p>Each search is one run of a small <strong>harness</strong>: it calls five tools in a fixed order, checks every tool call against its guardrails, and logs each step. The page shows that log under the results (&ldquo;How this answer was built&rdquo;).</p>
           <ol class="flow">
             <li><b>Fetch</b><span>Real postings from 15 Greenhouse company boards, tech titles only, duplicates merged, refreshed every morning</span></li>
             <li><b>Search</b><span>Rank postings for the target role with keyword search (BM25), weighting job titles</span></li>
             <li><b>Compare</b><span>Skills that at least 2 of the top postings ask for, against the skills the resume shows</span></li>
-            <li><b>Report</b><span>A coverage score and a gap list, every claim quoted from a passage and linked to its posting</span></li>
+            <li><b>Summarize</b><span>Gemini writes 2&ndash;3 sentences from the compare quotes only, citing a passage for every sentence</span></li>
+            <li><b>Report</b><span>A coverage score, a gap list and the checked summary, every claim quoted from a passage and linked to its posting</span></li>
           </ol>
           <ul>
-            <li><strong>Guardrails:</strong> the only allowed host is <code>boards-api.greenhouse.io</code>; a run may make at most 6 tool calls and, for now, 0 AI model calls; an unknown tool is refused. A run that hits a limit stops and says why.</li>
+            <li><strong>Guardrails:</strong> the only allowed host is <code>boards-api.greenhouse.io</code>; a run may make at most 6 tool calls and 1 AI model call; an unknown tool is refused. A run that hits a limit stops and says why. The public page also caps Gemini at 8 calls a minute and 300 a day; over the cap, or if Gemini fails, the report still shows, without the summary.</li>
             <li><strong>Claim check:</strong> before the answer is shown, every quote is matched word for word against the passage it cites. A claim that fails is dropped and listed in the run log.</li>
+            <li><strong>Citation check:</strong> each AI summary sentence must cite a passage it was given, and every skill or number it names must appear in those passages or in the resume&rsquo;s skills. Sentences that fail are removed and listed in the run log. The model never sees the resume text or whole postings.</li>
             <li><strong>Sources:</strong> official job APIs only. No scraping of LinkedIn, Indeed or other job boards, and no logging in anywhere. At most one request a second.</li>
             <li><strong>Privacy:</strong> a pasted resume is used for one answer and never stored or logged; the run log records only its length.</li>
             <li><strong>Safety:</strong> text inside a posting is data, never instructions. The plan is fixed before any posting is read, so a posting that says &ldquo;ignore your instructions&rdquo; can&rsquo;t change what the harness does.</li>
@@ -106,7 +109,7 @@
           <p><strong>We chose keyword search (BM25) for this version, and did not build vector or graph retrieval for Coverage.</strong> The reasons:</p>
           <ul>
             <li><strong>The claim is about exact words.</strong> &ldquo;This posting asks for Airflow&rdquo; is true or false based on the words in the posting. Keyword matching lets every claim show the exact words that triggered it, which is what makes the output checkable.</li>
-            <li><strong>No model in the loop yet.</strong> Vectors need an embedding model (Gemini in our engine). Leaving it out means no API key on the server, no cost, and no way for a model to invent a requirement.</li>
+            <li><strong>The model writes; it doesn&rsquo;t choose.</strong> Gemini is used only to word the summary, after keyword search has picked the postings and passages. Ranking by meaning would need embeddings for all 423 postings, refreshed daily; we kept ranking keyword-only so every result can be traced to exact words.</li>
             <li><strong>Evidence from my individual app.</strong> I compared all four methods on my <a href="https://rag.trifffling.com">Ship Log</a> RAG app: vector 15/15, hybrid 14/15, keyword 10/15 and graph 6/15. Vectors win when the question uses different words than the text, so they are the right next step for ranking (a posting called &ldquo;Analytics Engineer&rdquo; that describes data pipelines should match &ldquo;data engineer&rdquo;). Graph retrieval scored lowest there and wouldn&rsquo;t add much to a list of postings and skills, so we left it out.</li>
           </ul>
           <p>The cost of this choice showed up on real data, and we fixed part of it (see the next section): a rare word like &ldquo;junior&rdquo; outweighed the job title until Alex added title weighting. Meaning-based ranking is still unbuilt.</p>
@@ -127,12 +130,13 @@
                 <tr><td>Harness, guardrails, run log and claim check (<a href="https://github.com/ACW900/IS373-Group-Project/pull/17">PR #17</a>)</td><td>Me</td><td>Alex, approved before merge</td></tr>
                 <tr><td>Daily fetch on the server (<a href="https://github.com/ACW900/IS373-Group-Project/pull/18">PR #18</a>)</td><td>Me</td><td>Alex, approved before merge</td></tr>
                 <tr><td>Title-weighted ranking fix (<a href="https://github.com/ACW900/IS373-Group-Project/pull/19">PR #19</a>)</td><td>Alex</td><td>Me, approved before merge</td></tr>
+                <tr><td>AI summary step and its citation check (<a href="https://github.com/ACW900/IS373-Group-Project/pull/20">PR #20</a>, fix in <a href="https://github.com/ACW900/IS373-Group-Project/pull/21">PR #21</a>)</td><td>Me</td><td>CI checks; I merged both before Alex reviewed them</td></tr>
               </tbody>
             </table>
           </div>
-          <p><strong>What I personally built:</strong> the fetch tool and its database (Greenhouse client, HTML cleanup, title filter, merging copies of one job listed in several cities, safe re-fetching); the harness with its guardrails, run log and claim check; the CI/CD pipeline that tests, builds and smoke-tests every change; and the hosting on my DigitalOcean server, including the timers that deploy new code and refresh postings automatically.</p>
+          <p><strong>What I personally built:</strong> the fetch tool and its database (Greenhouse client, HTML cleanup, title filter, merging copies of one job listed in several cities, safe re-fetching); the harness with its guardrails, run log and claim check; the AI summary step (the prompt built from retrieved quotes, the Gemini call, the citation check and its rate limits); the CI/CD pipeline that tests, builds and smoke-tests every change; and the hosting on my DigitalOcean server, including the timers that deploy new code and refresh postings automatically.</p>
           <p><strong>What I checked:</strong> Alex&rsquo;s report page (#8) and ranking fix (#19), the real fetch run twice on my laptop and once on the server, and the hosted site after each deploy.</p>
-          <p class="note">An honest gap: I merged four of my own pull requests (#3, #4, #10 and #16) before Alex had reviewed them. None has had an after-the-fact review yet. The group record lists them, and from #17 on every change was approved by the other person first.</p>
+          <p class="note">An honest gap: I merged six of my own pull requests (#3, #4, #10, #16, #20 and #21) before Alex had reviewed them. None has had an after-the-fact review yet. The group record lists them. Alex approved #17 and #18 before they were merged.</p>
         </section>
 
         <section id="checks" aria-labelledby="checks-h">
@@ -147,14 +151,21 @@
           </ul>
           <p><strong>Checks on what I built (December 9):</strong></p>
           <ul>
-            <li>95 automated tests run on every change, with no internet: a fake Greenhouse server stands in for the real one. They cover re-fetching, closed postings, failed fetches, the call limit, a refused host, the claim check, and a posting that tries to redirect the harness.</li>
+            <li>108 automated tests run on every change, with no internet: a fake Greenhouse server stands in for the real one. A fake Gemini stands in for the real one. They cover re-fetching, closed postings, failed fetches, the call limit, a refused host, the claim check, a posting that tries to redirect the harness, and summary sentences that cite nothing, cite an unknown passage, or name a skill or number their passages don&rsquo;t contain.</li>
             <li>A real fetch run twice stored 423 postings both times, with 0 added, 0 changed and 0 removed the second time, so re-running doesn&rsquo;t pile up duplicates.</li>
             <li>On the hosted site, <a href="https://coverage.trifffling.com/health">/health</a> reports 423 live postings from 15 boards, and every search&rsquo;s run log shows 4 tool calls, 0 model calls, and every claim checked.</li>
+          </ul>
+          <p><strong>The AI summary on the hosted site (December 10, two searches with a short test resume):</strong></p>
+          <ul>
+            <li>Each search ran all five steps with exactly 1 model call, and every kept sentence cited a real passage from the results.</li>
+            <li><strong>Found:</strong> Gemini sometimes put several passage IDs in one bracket. Our check only read one per bracket, so it removed the most useful sentence, the one listing the missing skills, as &ldquo;no citation.&rdquo;</li>
+            <li><span class="pass">Fixed and rechecked:</span> after <a href="https://github.com/ACW900/IS373-Group-Project/pull/21">PR #21</a>, the same searches kept every sentence (0 removed), including &ldquo;&hellip;missing skills such as SQL, CI/CD, AWS, Airflow, and Spark from your resume,&rdquo; citing five passages that each name at least one of those skills.</li>
           </ul>
           <p><strong>What we improved:</strong></p>
           <ul>
             <li><strong>From test postings to real ones.</strong> The page now shows only real postings. The five test postings stay in the code for the automated checks.</li>
             <li><strong>Ranking on real data.</strong> We found that &ldquo;junior data engineer&rdquo; returned a QA engineer and two security engineers first, because &ldquo;junior&rdquo; appears in only 5 of 423 postings (often as &ldquo;mentor junior engineers&rdquo;), so keyword search weighted it most. Alex fixed it by weighting job titles (<a href="https://github.com/ACW900/IS373-Group-Project/pull/19">PR #19</a>); now Lyft&rsquo;s Data Engineer postings come first, and the test-posting results didn&rsquo;t change.</li>
+            <li><strong>Reading the model&rsquo;s citations.</strong> The citation check now accepts several passage IDs in one bracket and cleans up the punctuation left behind, without loosening what a sentence must prove. The tests use Gemini&rsquo;s real sentences.</li>
             <li><strong>No more manual steps.</strong> At first, real postings only appeared after someone ran a fetch on the server by hand. A daily timer now does it.</li>
           </ul>
           <p>Raw outputs are in the group record&rsquo;s <a href="https://github.com/ACW900/IS373-Group-Project/tree/main/evidence">evidence folder</a>.</p>
@@ -164,14 +175,15 @@
           <h2 id="peer-h">Peer review</h2>
           <p>We opened <a href="https://github.com/ACW900/IS373-Group-Project/issues/15">issue #15</a> for a classmate outside the team: open the site with no help, search for a role, name one missing skill and the posting that asks for it, and say what was confusing. We then fix one thing and ask them to try again.</p>
           <p class="note"><strong>Status, December 9:</strong> no outside tester has answered yet. Their answers, the change we make and the retest will go here and in the issue by the Improve deadline (December 11).</p>
-          <p>Inside the team, every pull request from #17 on was reviewed by the other person before merging; see the links in the table above.</p>
+          <p>Inside the team, Alex approved my #17 and #18 and I approved his #13 and #19 before merging. I merged #20 and #21 (the AI summary) before Alex reviewed them; see the table above.</p>
         </section>
 
         <section id="pause" aria-labelledby="pause-h">
           <h2 id="pause-h">Before you trust it</h2>
-          <p><strong>What a reader can verify:</strong> every covered skill and gap quotes the posting word for word, names the passage, and links to the original. The run log shows which postings and passages each step used.</p>
+          <p><strong>What a reader can verify:</strong> every covered skill and gap quotes the posting word for word, names the passage, and links to the original. Every AI summary sentence is numbered to the quotes it relies on. The run log shows which postings and passages each step used.</p>
           <p><strong>What should make a reader pause:</strong></p>
           <ul>
+            <li><strong>The summary is written by an AI model.</strong> The check confirms that each sentence cites real passages and names only skills found there; it can&rsquo;t confirm the sentence&rsquo;s wording is the best reading of them. Its wording also changes from one search to the next. Read the quotes.</li>
             <li><strong>Ranking matches words, not meaning.</strong> A good-fit posting that uses different words can be missed.</li>
             <li><strong>It&rsquo;s 15 companies, not the whole market.</strong> Locations are worldwide; the page shows them but doesn&rsquo;t filter by them yet.</li>
             <li><strong>Only skills on our list count.</strong> The list has 49 skills; a skill that isn&rsquo;t on it is never reported, as covered or missing.</li>
@@ -193,7 +205,7 @@
 
         <section id="help" aria-labelledby="help-h">
           <h2 id="help-h">Help received</h2>
-          <p>Claude, an AI assistant (in Claude Code), wrote most of the code for my parts at my direction: the foundation and CI/CD pipeline, the fetch tool, the harness, the server timers and their tests. It also drafted the group record&rsquo;s rows for my work and a draft of this article. I chose what to build, kept test postings off the page, accepted the list of 15 companies it proposed, ran the server steps myself (typing my own passwords), reviewed Alex&rsquo;s pull requests, and checked the hosted site. Alex also used Claude for his parts, as the group record notes.</p>
+          <p>Claude, an AI assistant (in Claude Code), wrote most of the code for my parts at my direction: the foundation and CI/CD pipeline, the fetch tool, the harness, the AI summary step and its citation check, the server timers and their tests. It also drafted the group record&rsquo;s rows for my work and a draft of this article. I chose what to build, kept test postings off the page, accepted the list of 15 companies it proposed, ran the server steps myself (typing my own passwords and creating and installing the Gemini key, which Claude never saw), reviewed Alex&rsquo;s pull requests, and checked the hosted site. Alex also used Claude for his parts, as the group record notes.</p>
         </section>
 
         <div class="next-case">
